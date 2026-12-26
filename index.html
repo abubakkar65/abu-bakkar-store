@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>আবু বক্কার টেলিকম — ফটো স্টুডিও ও ব্যাকগ্রাউন্ড রিমুভার</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #2563eb;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #172554;
+    }
+    button.primary {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    aside {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: fit-content;
+    }
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .control {
+      margin-bottom: 10px;
+    }
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      padding: 0;
+    }
+    .swatch.active {
+      border-color: var(--accent);
+      transform: scale(1.06);
+    }
+    .checker-swatch {
+      background:
+        linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+      background-color: #fff;
+    }
+    .stage-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 520px;
+    }
+    .dropzone {
+      flex: 1;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--panel-2);
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+    }
+    canvas {
+      max-width: 100%;
+      max-height: 70vh;
+      display: block;
+      border-radius: 6px;
+      background:
+        linear-gradient(45deg, #334155 25%, transparent 25%),
+        linear-gradient(-45deg, #334155 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #334155 75%),
+        linear-gradient(-45deg, transparent 75%, #334155 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      background-color: #1e293b;
+    }
+    .status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    footer {
+      text-align: center;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>আবু বক্কার টেলিকম — ফটো স্টুডিও</h1>
+      <p>নিমতলী টেকের বাজার, যশোর সদর, যশোর</p>
+    </div>
+    <div class="toolbar">
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <button id="openBtn" class="primary">ছবি আপলোড</button>
+      <button id="aiRemoveBtn" disabled>AI ব্যাকগ্রাউন্ড রিমুভ</button>
+      <button id="colorKeyBtn" disabled>কালার-কি রিমুভ</button>
+      <button id="undoMaskBtn" disabled>মাস্ক রিস্টোর</button>
+      <button id="resetBtn" disabled>সব রিসেট</button>
+      <button id="exportBtn" class="primary" disabled>PNG ডাউনলোড</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="section">
+        <h2>ছবির অ্যাডজাস্টমেন্ট</h2>
+        <div class="control">
+          <label><span>ব্রাইটনেস</span><span id="brightnessVal">100%</span></label>
+          <input type="range" id="brightness" min="40" max="180" value="100" />
+        </div>
+        <div class="control">
+          <label><span>কনট্রাস্ট</span><span id="contrastVal">100%</span></label>
+          <input type="range" id="contrast" min="40" max="180" value="100" />
+        </div>
+        <div class="control">
+          <label><span>স্যাচুরেশন</span><span id="saturationVal">100%</span></label>
+          <input type="range" id="saturation" min="0" max="220" value="100" />
+        </div>
+        <div class="control">
+          <label><span>ব্লার</span><span id="blurVal">0px</span></label>
+          <input type="range" id="blur" min="0" max="12" step="0.5" value="0" />
+        </div>
+        <div class="row">
+          <button id="rotateBtn" disabled>৯০° ঘোরান</button>
+          <button id="flipBtn" disabled>উল্টান (Flip)</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>কালার-কি টলারেন্স</h2>
+        <div class="control">
+          <label><span>প্রান্ত সংবেদনশীলতা</span><span id="toleranceVal">45</span></label>
+          <input type="range" id="tolerance" min="5" max="140" value="45" />
+        </div>
+        <small style="color: var(--muted);">
+          <strong>কালার-কি রিমুভ</strong> চাপার পর ছবির একরঙা ব্যাকগ্রাউন্ডে ক্লিক করুন।
+        </small>
+      </div>
+
+      <div class="section">
+        <h2>ব্যাকগ্রাউন্ড রঙ</h2>
+        <div class="row" id="swatches">
+          <button class="swatch checker-swatch active" data-bg="transparent" title="স্বচ্ছ (Transparent)"></button>
+          <button class="swatch" data-bg="#ffffff" style="background:#ffffff" title="সাদা"></button>
+          <button class="swatch" data-bg="#1d4ed8" style="background:#1d4ed8" title="পাসপোর্ট নীল"></button>
+          <button class="swatch" data-bg="#0f172a" style="background:#0f172a" title="ডার্ক স্লেট"></button>
+          <button class="swatch" data-bg="#dcfce7" style="background:#dcfce7" title="সফট গ্রিন"></button>
+          <input type="color" id="customBg" value="#e2e8f0" title="কাস্টম রঙ" style="width:36px;height:30px;border:none;background:none;cursor:pointer;" />
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>ক্যানভাস প্রিসেট</h2>
+        <div class="row">
+          <button class="presetBtn" data-ratio="free">মূল সাইজ</button>
+          <button class="presetBtn" data-ratio="1:1">১:১ স্কয়ার</button>
+          <button class="presetBtn" data-ratio="3:4">৩:৪ পোর্ট্রেট</button>
+          <button class="presetBtn" data-ratio="16:9">১৬:৯ ব্যানার</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="stage-wrap">
+      <div class="dropzone" id="dropzone">
+        <div class="placeholder" id="placeholder">
+          <p style="font-size:1.05rem;margin:0 0 6px;">ছবি টেনে আনুন অথবা <strong>ছবি আপলোড</strong> চাপুন</p>
+          <p style="margin:0;font-size:0.86rem;">JPG, PNG, WebP সাপোর্ট করে — ছবি সার্ভারে সেভ হয় না।</p>
+        </div>
+        <canvas id="canvas" hidden></canvas>
+      </div>
+      <div class="status">
+        <span id="statusText">প্রস্তুত।</span>
+        <span class="pill" id="dimsPill">কোনো ছবি নেই</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    আবু বক্কার টেলিকম • গোপনীয়তা: সব ছবি আপনার ব্রাউজারেই প্রসেস হয়, সার্ভারে আপলোড হয় না।
+  </footer>
+
+  <script type="module">
+    const fileInput = document.getElementById('fileInput');
+    const openBtn = document.getElementById('openBtn');
+    const aiRemoveBtn = document.getElementById('aiRemoveBtn');
+    const colorKeyBtn = document.getElementById('colorKeyBtn');
+    const undoMaskBtn = document.getElementById('undoMaskBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const flipBtn = document.getElementById('flipBtn');
+    const dropzone = document.getElementById('dropzone');
+    const placeholder = document.getElementById('placeholder');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const statusText = document.getElementById('statusText');
+    const dimsPill = document.getElementById('dimsPill');
+
+    const sliders = {
+      brightness: document.getElementById('brightness'),
+      contrast: document.getElementById('contrast'),
+      saturation: document.getElementById('saturation'),
+      blur: document.getElementById('blur'),
+      tolerance: document.getElementById('tolerance'),
+    };
+
+    const state = {
+      sourceImg: null,
+      maskCanvas: null,
+      rotation: 0,
+      flipH: false,
+      bgMode: 'transparent',
+      ratio: 'free',
+      pickingColor: false,
+    };
+
+    const setStatus = (msg) => { statusText.textContent = msg; };
+
+    function syncLabels() {
+      document.getElementById('brightnessVal').textContent = `${sliders.brightness.value}%`;
+      document.getElementById('contrastVal').textContent = `${sliders.contrast.value}%`;
+      document.getElementById('saturationVal').textContent = `${sliders.saturation.value}%`;
+      document.getElementById('blurVal').textContent = `${sliders.blur.value}px`;
+      document.getElementById('toleranceVal').textContent = sliders.tolerance.value;
+    }
+
+    function initMask(w, h) {
+      const mc = document.createElement('canvas');
+      mc.width = w;
+      mc.height = h;
+      const mctx = mc.getContext('2d');
+      mctx.fillStyle = '#ffffff';
+      mctx.fillRect(0, 0, w, h);
+      state.maskCanvas = mc;
+    }
+
+    function getCutoutCanvas() {
+      const img = state.sourceImg;
+      const work = document.createElement('canvas');
+      work.width = img.naturalWidth;
+      work.height = img.naturalHeight;
+      const wctx = work.getContext('2d');
+      wctx.drawImage(img, 0, 0);
+
+      if (state.maskCanvas) {
+        wctx.globalCompositeOperation = 'destination-in';
+        wctx.drawImage(state.maskCanvas, 0, 0, work.width, work.height);
+        wctx.globalCompositeOperation = 'source-over';
+      }
+      return work;
+    }
+
+    function render() {
+      if (!state.sourceImg) return;
+      syncLabels();
+
+      const cutout = getCutoutCanvas();
+      const rot = ((state.rotation % 360) + 360) % 360;
+      const swapped = rot === 90 || rot === 270;
+      const srcW = swapped ? cutout.height : cutout.width;
+      const srcH = swapped ? cutout.width : cutout.height;
+
+      let outW = srcW;
+      let outH = srcH;
+      if (state.ratio !== 'free') {
+        const [rw, rh] = state.ratio.split(':').map(Number);
+        const targetAspect = rw / rh;
+        const curAspect = srcW / srcH;
+        if (curAspect > targetAspect) {
+          outW = Math.round(srcH * targetAspect);
+          outH = srcH;
+        } else {
+          outW = srcW;
+          outH = Math.round(srcW / targetAspect);
+        }
+      }
+
+      canvas.width = outW;
+      canvas.height = outH;
+      ctx.clearRect(0, 0, outW, outH);
+
+      if (state.bgMode !== 'transparent') {
+        ctx.fillStyle = state.bgMode;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      ctx.save();
+      ctx.filter = `brightness(${sliders.brightness.value}%) contrast(${sliders.contrast.value}%) saturate(${sliders.saturation.value}%) blur(${sliders.blur.value}px)`;
+      ctx.translate(outW / 2, outH / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.scale(state.flipH ? -1 : 1, 1);
+
+      const scale = Math.max(outW / srcW, outH / srcH);
+      const drawW = (swapped ? cutout.height : cutout.width) * scale;
+      const drawH = (swapped ? cutout.width : cutout.height) * scale;
+      ctx.drawImage(cutout, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      dimsPill.textContent = `${outW} × ${outH} px`;
+    }
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.sourceImg = img;
+          state.rotation = 0;
+          state.flipH = false;
+          state.ratio = 'free';
+          initMask(img.naturalWidth, img.naturalHeight);
+          placeholder.hidden = true;
+          canvas.hidden = false;
+          [aiRemoveBtn, colorKeyBtn, undoMaskBtn, resetBtn, exportBtn, rotateBtn, flipBtn]
+            .forEach(b => (b.disabled = false));
+          setStatus(`লোড হয়েছে: ${file.name}`);
+          render();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    openBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      loadFile(e.dataTransfer.files[0]);
+    });
+
+    Object.values(sliders).forEach(el => el.addEventListener('input', render));
+
+    rotateBtn.addEventListener('click', () => { state.rotation += 90; render(); });
+    flipBtn.addEventListener('click', () => { state.flipH = !state.flipH; render(); });
+
+    colorKeyBtn.addEventListener('click', () => {
+      state.pickingColor = !state.pickingColor;
+      canvas.style.cursor = state.pickingColor ? 'crosshair' : 'default';
+      setStatus(state.pickingColor
+        ? 'ব্যাকগ্রাউন্ডের যেকোনো রঙের ওপর ক্লিক করুন।'
+        : 'কালার-কি মোড বাতিল করা হয়েছে।');
+    });
+
+    canvas.addEventListener('click', (e) => {
+      if (!state.pickingColor || !state.sourceImg) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = Math.floor(((e.clientX - rect.left) / rect.width) * canvas.width);
+      const py = Math.floor(((e.clientY - rect.top) / rect.height) * canvas.height);
+      const target = ctx.getImageData(px, py, 1, 1).data;
+      const tol = Number(sliders.tolerance.value);
+
+      const work = document.createElement('canvas');
+      work.width = state.sourceImg.naturalWidth;
+      work.height = state.sourceImg.naturalHeight;
+      const wctx = work.getContext('2d');
+      wctx.drawImage(state.sourceImg, 0, 0);
+      const data = wctx.getImageData(0, 0, work.width, work.height).data;
+
+      const mctx = state.maskCanvas.getContext('2d');
+      const maskData = mctx.getImageData(0, 0, state.maskCanvas.width, state.maskCanvas.height);
+
+      for (let i = 0; i < data.length; i += 4) {
+        const dist = Math.hypot(data[i] - target[0], data[i + 1] - target[1], data[i + 2] - target[2]);
+        if (dist <= tol) {
+          maskData.data[i + 3] = 0;
+        }
+      }
+      mctx.putImageData(maskData, 0, 0);
+      state.pickingColor = false;
+      canvas.style.cursor = 'default';
+      setStatus(`রঙ রিমুভ হয়েছে: RGB(${target[0]}, ${target[1]}, ${target[2]})`);
+      render();
+    });
+
+    aiRemoveBtn.addEventListener('click', async () => {
+      if (!state.sourceImg) return;
+      aiRemoveBtn.disabled = true;
+      setStatus('AI মডেল লোড হচ্ছে (প্রথমবার একটু সময় লাগতে পারে)...');
+      try {
+        const mod = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+        const blob = await mod.removeBackground(state.sourceImg.src);
+        const url = URL.createObjectURL(blob);
+        const cutoutImg = new Image();
+        cutoutImg.onload = () => {
+          const mctx = state.maskCanvas.getContext('2d');
+          mctx.clearRect(0, 0, state.maskCanvas.width, state.maskCanvas.height);
+          mctx.drawImage(cutoutImg, 0, 0, state.maskCanvas.width, state.maskCanvas.height);
+          URL.revokeObjectURL(url);
+          setStatus('AI ব্যাকগ্রাউন্ড রিমুভ সম্পন্ন হয়েছে।');
+          render();
+          aiRemoveBtn.disabled = false;
+        };
+        cutoutImg.src = url;
+      } catch (err) {
+        console.error(err);
+        setStatus('AI মডেল লোড হয়নি — কালার-কি রিমুভ ব্যবহার করুন।');
+        aiRemoveBtn.disabled = false;
+      }
+    });
+
+    undoMaskBtn.addEventListener('click', () => {
+      if (!state.sourceImg) return;
+      initMask(state.sourceImg.naturalWidth, state.sourceImg.naturalHeight);
+      setStatus('মাস্ক আগের অবস্থায় ফিরানো হয়েছে।');
+      render();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      sliders.brightness.value = 100;
+      sliders.contrast.value = 100;
+      sliders.saturation.value = 100;
+      sliders.blur.value = 0;
+      state.rotation = 0;
+      state.flipH = false;
+      state.ratio = 'free';
+      if (state.sourceImg) initMask(state.sourceImg.naturalWidth, state.sourceImg.naturalHeight);
+      setStatus('সব এডিট রিসেট করা হয়েছে।');
+      render();
+    });
+
+    document.querySelectorAll('.swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        state.bgMode = btn.dataset.bg;
+        render();
+      });
+    });
+
+    document.getElementById('customBg').addEventListener('input', (e) => {
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      state.bgMode = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll('.presetBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ratio = btn.dataset.ratio;
+        render();
+      });
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = 'abu-bakkar-telecom-photo.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      setStatus('PNG ডাউনলোড শুরু হয়েছে।');
+    });
+
+    syncLabels();
+  </script>
+</body>
+</html>
